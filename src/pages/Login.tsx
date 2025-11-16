@@ -13,20 +13,20 @@ import {
 } from "@mui/material";
 import Visibility from "@mui/icons-material/Visibility";
 import VisibilityOff from "@mui/icons-material/VisibilityOff";
-// Importamos el hook de navegación
 import { useNavigate } from "react-router-dom";
+import { useDispatch } from "react-redux";
+import { authActions } from "../store/authSlice";
 
 export default function Login() {
-  // Creamos la variable navigate, que nos permite movernos entre rutas
   const navigate = useNavigate();
-
+  const dispatch = useDispatch();
   const [usuario, setUsuario] = useState("");
   const [contrasena, setContrasena] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [mensaje, setMensaje] = useState("");
   const [tipo, setTipo] = useState<"success" | "error" | undefined>(undefined);
 
-  // “Base de datos” simulada
+  // Base de datos simulada
   const bduser = "Pacheco";
   const bdpasswd = "1234";
 
@@ -35,13 +35,16 @@ export default function Login() {
 
     console.log("Usuario:", usuario, "Contraseña:", contrasena);
 
-    // Verificamos credenciales
     if (usuario === bduser && contrasena === bdpasswd) {
-      // Si son correctas, navegamos a la página /home
-      navigate("/home"); 
-      // 👇 No hace falta mostrar el mensaje de éxito, ya que cambiamos de página
+      dispatch(
+        authActions.login({
+          name: usuario,
+          rol: "administrador",
+        })
+      );
+
+      navigate("/home");
     } else {
-      // Si no coinciden, mostramos mensaje de error
       setMensaje("Usuario o contraseña incorrectos.");
       setTipo("error");
     }
@@ -56,10 +59,20 @@ export default function Login() {
         alignItems: "center",
         justifyContent: "center",
         minHeight: "100vh",
+        bgcolor: "common.white", // Fondo blanco
+        color: "text.primary",   // Texto negro por defecto
       }}
     >
       <CssBaseline />
-      <Paper elevation={3} sx={{ p: 4, width: "100%" }}>
+      <Paper
+        elevation={3}
+        sx={{
+          p: 4,
+          width: "100%",
+          bgcolor: "common.white", // Fondo blanco del Paper
+          color: "text.primary",   // Texto negro dentro del Paper
+        }}
+      >
         <Typography variant="h5" align="center" gutterBottom>
           Iniciar sesión
         </Typography>
