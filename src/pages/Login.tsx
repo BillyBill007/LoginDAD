@@ -1,76 +1,112 @@
-import React from "react";
-import { Container, Typography, Button, Stack, Box } from "@mui/material";
+import React, { useState } from "react";
+import {
+  Box,
+  Button,
+  Container,
+  CssBaseline,
+  Paper,
+  TextField,
+  Typography,
+  Alert,
+  IconButton,
+  InputAdornment,
+} from "@mui/material";
+import Visibility from "@mui/icons-material/Visibility";
+import VisibilityOff from "@mui/icons-material/VisibilityOff";
+// Importamos el hook de navegación
+import { useNavigate } from "react-router-dom";
 
-const Login: React.FC = () => {
+export default function Login() {
+  // Creamos la variable navigate, que nos permite movernos entre rutas
+  const navigate = useNavigate();
+
+  const [usuario, setUsuario] = useState("");
+  const [contrasena, setContrasena] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [mensaje, setMensaje] = useState("");
+  const [tipo, setTipo] = useState<"success" | "error" | undefined>(undefined);
+
+  // “Base de datos” simulada
+  const bduser = "Pacheco";
+  const bdpasswd = "1234";
+
+  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+
+    console.log("Usuario:", usuario, "Contraseña:", contrasena);
+
+    // Verificamos credenciales
+    if (usuario === bduser && contrasena === bdpasswd) {
+      // Si son correctas, navegamos a la página /home
+      navigate("/home"); 
+      // 👇 No hace falta mostrar el mensaje de éxito, ya que cambiamos de página
+    } else {
+      // Si no coinciden, mostramos mensaje de error
+      setMensaje("Usuario o contraseña incorrectos.");
+      setTipo("error");
+    }
+  };
+
   return (
     <Container
+      component="main"
       maxWidth={false}
       sx={{
         display: "flex",
-        flexDirection: "column",
-        alignItems: "center", // centra horizontalmente
-        justifyContent: "center", // centra verticalmente si hay espacio
-        minHeight: "100vh", // ocupa toda la altura de la pantalla
-        textAlign: "center", // centra el texto dentro del Container
-        gap: 2, // espacio vertical entre elementos
-      bgcolor: "background.default",
+        alignItems: "center",
+        justifyContent: "center",
+        minHeight: "100vh",
       }}
     >
-      {/* Títulos con diferentes variantes y colores */}
-      <Typography variant="h1" color="primary" gutterBottom>
-        Página de Login de Lucas Caso Rial
-      </Typography>
+      <CssBaseline />
+      <Paper elevation={3} sx={{ p: 4, width: "100%" }}>
+        <Typography variant="h5" align="center" gutterBottom>
+          Iniciar sesión
+        </Typography>
 
-      <Typography variant="h2" color="secondary" gutterBottom>
-        Bienvenido a la aplicación
-      </Typography>
+        <Box component="form" onSubmit={handleSubmit} noValidate>
+          <TextField
+            margin="normal"
+            required
+            fullWidth
+            label="Usuario"
+            value={usuario}
+            onChange={(e) => setUsuario(e.target.value)}
+          />
 
-      <Typography variant="h3" color="error" gutterBottom>
-        Inicia sesión para continuar
-      </Typography>
+          <TextField
+            margin="normal"
+            required
+            fullWidth
+            label="Contraseña"
+            type={showPassword ? "text" : "password"}
+            value={contrasena}
+            onChange={(e) => setContrasena(e.target.value)}
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    edge="end"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+          />
 
-      <Typography variant="subtitle1" color="success.main" gutterBottom>
-        Subtítulo de ejemplo con color de éxito
-      </Typography>
+          <Button type="submit" fullWidth variant="contained" sx={{ mt: 3 }}>
+            Acceder
+          </Button>
+        </Box>
 
-      <Typography variant="body1" color="text.primary" gutterBottom>
-        Este es un texto de ejemplo para mostrar el estilo de body1.
-      </Typography>
-
-      <Typography variant="caption" color="text.secondary" display="block" gutterBottom>
-        Texto pequeño tipo caption
-      </Typography>
-
-      {/* Botones centrados */}
-      <Stack
-        direction="row"
-        spacing={2}
-        justifyContent="center"
-        flexWrap="wrap" // permite que los botones pasen a la siguiente línea si no caben
-        sx={{ mt: 4 }}
-      >
-        <Button variant="text" color="primary">
-          Botón Primario
-        </Button>
-
-        <Button variant="contained" color="secondary">
-          Botón Secundario
-        </Button>
-
-        <Button variant="outlined" color="error">
-          Botón Error
-        </Button>
-
-        <Button variant="contained" color="success">
-          Botón Éxito
-        </Button>
-
-        <Button variant="outlined" color="warning">
-          Botón Alerta
-        </Button>
-      </Stack>
+        {mensaje && (
+          <Alert severity={tipo} sx={{ mt: 2 }}>
+            {mensaje}
+          </Alert>
+        )}
+      </Paper>
     </Container>
   );
-};
-
-export default Login;
+}

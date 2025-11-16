@@ -3,13 +3,13 @@ import type { ThemeOptions } from "@mui/material/styles";
 
 export const themeOptions: ThemeOptions = {
  palette: {
-  mode: "dark",
+  mode: "light",
   primary: { main: "#5f68e8" },
   secondary: { main: "#36e850" },
   divider: "#f1eeee",
   background: {
-    default: "#121212", // fondo general
-    paper: "#1e1e1e",   // fondo de Paper
+    default: "#e9e9e9ff", 
+    paper: "#e9e9e9ff",   
   },
   text: {
     primary: "#ffffff",
