@@ -6,7 +6,7 @@ async function getData() {
   try {
     const rows = await db.query(`SELECT * FROM coleccion`);
     const data = helper.emptyOrRows(rows);
-    return { success: true, data }; // siempre devolvemos { data: [...] }
+    return { success: true, data }; 
   } catch (err) {
     console.error('Error obteniendo items:', err.message);
     return { success: false, data: [], message: err.message };
@@ -16,7 +16,7 @@ async function getData() {
 // Insertar un item
 async function insertData(req) {
   try {
-    const { nombre, marca, tipo, precio } = req.body; // ahora usamos POST con JSON
+    const { nombre, marca, tipo, precio } = req.body; 
 
     const result = await db.query(
       `INSERT INTO coleccion (nombre, marca, tipo, precio) VALUES (?, ?, ?, ?)`,
@@ -33,7 +33,7 @@ async function insertData(req) {
 // Eliminar item
 async function deleteData(req) {
   try {
-    const { id } = req.query; // DELETE puede usar query param
+    const { id } = req.query; 
     if (!id) return { success: false, message: 'No se proporcionó ID' };
 
     const result = await db.query(`DELETE FROM coleccion WHERE id = ?`, [id]);

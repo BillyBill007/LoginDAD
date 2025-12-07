@@ -38,8 +38,6 @@ app.get('/login', async function(req, res, next) {
     }
 })
 
-// ==================== ENDPOINTS PARA ITEMS ====================
-
 // Endpoint para OBTENER items
 app.get('/getItems', async function(req, res, next) {
     try {
