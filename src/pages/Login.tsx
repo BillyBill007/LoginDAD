@@ -1,125 +1,111 @@
-import React, { useState } from "react";
-import {
-  Box,
-  Button,
-  Container,
-  CssBaseline,
-  Paper,
-  TextField,
-  Typography,
-  Alert,
-  IconButton,
-  InputAdornment,
-} from "@mui/material";
-import Visibility from "@mui/icons-material/Visibility";
-import VisibilityOff from "@mui/icons-material/VisibilityOff";
+import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
-import { authActions } from "../store/authSlice";
+import { login } from "../store/authSlice";
+// Importamos Tooltip de Material UI para la ayuda contextual
+import { Tooltip } from "@mui/material";
 
-export default function Login() {
+interface LoginResponse {
+  success: boolean;
+  user?: { nombre: string; rol: string };
+  message?: string;
+}
+
+const Login = () => {
+  const [user, setUser] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+
   const navigate = useNavigate();
   const dispatch = useDispatch();
-  const [usuario, setUsuario] = useState("");
-  const [contrasena, setContrasena] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [mensaje, setMensaje] = useState("");
-  const [tipo, setTipo] = useState<"success" | "error" | undefined>(undefined);
 
-  // Base de datos simulada
-  const bduser = "Pacheco";
-  const bdpasswd = "1234";
-
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setError("");
+    setLoading(true);
 
-    console.log("Usuario:", usuario, "Contraseña:", contrasena);
-
-    if (usuario === bduser && contrasena === bdpasswd) {
-      dispatch(
-        authActions.login({
-          name: usuario,
-          rol: "administrador",
-        })
+    try {
+      const res = await fetch(
+        `http://localhost:3030/login?user=${encodeURIComponent(user)}&password=${encodeURIComponent(password)}`
       );
+      const data: LoginResponse = await res.json();
 
-      navigate("/home");
-    } else {
-      setMensaje("Usuario o contraseña incorrectos.");
-      setTipo("error");
+      if (!data.success || !data.user) {
+        setError(data.message || "Credenciales incorrectas");
+      } else {
+        dispatch(login({ name: data.user.nombre, rol: data.user.rol }));
+        navigate("/home");
+      }
+    } catch {
+      setError("Error al conectar con el servidor");
     }
+
+    setLoading(false);
   };
 
   return (
-    <Container
-      component="main"
-      maxWidth={false}
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        minHeight: "100vh",
-        bgcolor: "common.white", // Fondo blanco
-        color: "text.primary",   // Texto negro por defecto
-      }}
-    >
-      <CssBaseline />
-      <Paper
-        elevation={3}
-        sx={{
-          p: 4,
-          width: "100%",
-          bgcolor: "common.white", // Fondo blanco del Paper
-          color: "text.primary",   // Texto negro dentro del Paper
+    <div style={{ display:"flex", justifyContent:"center", alignItems:"center", height:"100vh" }}>
+      <form
+        onSubmit={handleSubmit}
+        style={{
+          width:360,
+          padding:40,
+          background:"#fff",
+          borderRadius:12,
+          boxShadow:"0 0 15px rgba(0,0,0,0.15)",
+          display:"flex",
+          flexDirection:"column",
+          gap:20
         }}
       >
-        <Typography variant="h5" align="center" gutterBottom>
-          Iniciar sesión
-        </Typography>
+        <h2 style={{ textAlign:"center", fontSize: "28px" }}>Iniciar Sesión</h2>
 
-        <Box component="form" onSubmit={handleSubmit} noValidate>
-          <TextField
-            margin="normal"
+        <Tooltip title="Introduce tu nombre de usuario" arrow placement="right">
+          <input
+            type="text"
+            placeholder="Usuario"
+            value={user}
+            onChange={e => setUser(e.target.value)}
             required
-            fullWidth
-            label="Usuario"
-            value={usuario}
-            onChange={(e) => setUsuario(e.target.value)}
+            style={{ padding: "12px", fontSize: "18px", borderRadius: 8, border: "1px solid #ccc" }}
           />
+        </Tooltip>
 
-          <TextField
-            margin="normal"
+        <Tooltip title="Introduce tu contraseña" arrow placement="right">
+          <input
+            type="password"
+            placeholder="Contraseña"
+            value={password}
+            onChange={e => setPassword(e.target.value)}
             required
-            fullWidth
-            label="Contraseña"
-            type={showPassword ? "text" : "password"}
-            value={contrasena}
-            onChange={(e) => setContrasena(e.target.value)}
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    edge="end"
-                  >
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </InputAdornment>
-              ),
+            style={{ padding: "12px", fontSize: "18px", borderRadius: 8, border: "1px solid #ccc" }}
+          />
+        </Tooltip>
+
+        {error && <p style={{ color:"red", textAlign:"center", fontSize: "16px" }}>{error}</p>}
+
+        <Tooltip title="Haz clic para acceder a la aplicación" arrow placement="bottom">
+          <button
+            type="submit"
+            disabled={loading}
+            style={{
+              padding: "12px",
+              fontSize: "18px",
+              borderRadius: 8,
+              border: "2px solid #1976d2",
+              background: "transparent",
+              color: "#1976d2",
+              cursor: "pointer",
+              fontWeight: "bold",
             }}
-          />
-
-          <Button type="submit" fullWidth variant="contained" sx={{ mt: 3 }}>
-            Acceder
-          </Button>
-        </Box>
-
-        {mensaje && (
-          <Alert severity={tipo} sx={{ mt: 2 }}>
-            {mensaje}
-          </Alert>
-        )}
-      </Paper>
-    </Container>
+          >
+            {loading ? "Cargando..." : "Entrar"}
+          </button>
+        </Tooltip>
+      </form>
+    </div>
   );
-}
+};
+
+export default Login;

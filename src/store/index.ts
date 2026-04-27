@@ -1,12 +1,9 @@
-import { configureStore } from '@reduxjs/toolkit'
-import authReducer from './authSlice'
+import { configureStore } from "@reduxjs/toolkit";
+import authReducer from "./authSlice";
 
 export const store = configureStore({
-  reducer: {
-    authenticator: authReducer,
-  },
-})
+  reducer: { auth: authReducer },
+});
 
-// Types para Typescript
-export type RootState = ReturnType<typeof store.getState>
-export type AppDispatch = typeof store.dispatch
+export type RootState = ReturnType<typeof store.getState>;
+export type AppDispatch = typeof store.dispatch;

@@ -1,30 +1,22 @@
-import "./App.css";
+import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { Provider } from "react-redux";
+import { store } from "./store/index";
 import Login from "./pages/Login";
 import Home from "./pages/Home";
 import Reports from "./pages/Reports";
-import ErrorPage from "./pages/ErrorPage";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-
-const router = createBrowserRouter([
-  {
-    path: "/", 
-    element: <Login />,
-    errorElement: <ErrorPage />, // 👈 Página de error personalizada
-  },
-  {
-    path: "/home",
-    element: <Home />,
-    errorElement: <ErrorPage />,
-  },
-  {
-    path: "/reports",
-    element: <Reports />,
-    errorElement: <ErrorPage />,
-  },
-]);
 
 function App() {
-  return <RouterProvider router={router} />;
+  return (
+    <Provider store={store}>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/home" element={<Home />} />
+          <Route path="/reports" element={<Reports />} />
+        </Routes>
+      </BrowserRouter>
+    </Provider>
+  );
 }
 
 export default App;
